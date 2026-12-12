@@ -1,0 +1,22 @@
+# Virtual environment
+.venv/
+
+# Python bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Raw & processed datasets (too large for Git)
+data/raw/
+data/processed/
+
+# Temporary Office/Excel lock files & OS junk
+~$*.xlsx
+~$*.xls
+.DS_Store
+Thumbs.db
+
+# IDE settings (optional)
+.vscode/
