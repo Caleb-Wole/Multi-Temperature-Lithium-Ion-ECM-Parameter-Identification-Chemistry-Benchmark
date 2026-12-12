@@ -11,7 +11,7 @@ Inspired by Prof. Gregory L. Plett's *Algorithms for Battery Management Systems*
 * **10× SOC Observability Gap (NMC vs. LFP):** At 25 °C, median mid-SOC $\vert{}\mathrm{d}\text{OCV}/\mathrm{d}z\vert{}$ drops from **8.84 mV/%SOC** on NMC to **0.90 mV/%SOC** on LFP (dipping below **0.5 mV/%SOC** across two wide plateaus), quantifying why identical voltage/hysteresis errors translate into an order-of-magnitude larger open-loop SOC ambiguity on LFP.
 * **Hysteresis Efficiency (`ESC-1` vs. `2-RC`):** Adding hysteresis to a 1-RC model reduces unseen urban-cycle voltage RMSE by **12.6%–25.6%** across every temperature on both chemistries, matching or outperforming `2-RC` at ambient and warm temperatures with fewer dynamic RC branches.
 * **Sub-Zero Self-Heating Ablation:** Feeding live cell surface temperature $T(t)$ into an Arrhenius-interpolated `2-RC` lookup table—with zero refitting—cuts unseen `US06` RMSE on LG HG2 by **−51.5 mV (−33.2%)** at −20 °C and **−53.7 mV (−37.9%)** at −10 °C.
-* **Clean Arrhenius Scaling:** Identified LG HG2 resistances follow textbook Arrhenius kinetics across −20 °C to 40 °C, yielding activation energies of **$E_a(R_0) = 18.0\text{ kJ/mol}$** and **$E_a(R_{\text{tot}}) = 21.8\text{ kJ/mol}$**, with a metallic/tab resistance floor near ~16 mΩ above 25 °C.
+* **Clean Arrhenius Scaling:** Identified LG HG2 resistances follow textbook Arrhenius kinetics across −20 °C to 40 °C, yielding activation energies of **$`E_a(R_0) = 18.0\text{ kJ/mol}`$** and **$`E_a(R_{\text{tot}}) = 21.8\text{ kJ/mol}`$**, with a metallic/tab resistance floor near ~16 mΩ above 25 °C.
 * **Real-World Experimental Data Diagnostics:** Automated detection and handling of (1) a ~10% chronological capacity fade across the two-month LG HG2 test campaign (`2.873 Ah` → `2.583 Ah`), (2) a ~125 mΩ temperature-invariant 2-wire fixture contact resistance floor in the CALCE A123 test rig, and (3) an empty/rest-only `25degC` HWFET log file.
 
 ---
@@ -49,9 +49,9 @@ At every temperature, five nested structures are identified on a single training
 | **`ESC-2`** | $z, i_{R_1}, i_{R_2}, h$ | $R_0, R_1, R_2, M, M_0$ | $\tau_1, \tau_2, \gamma$ |
 
 ### Identification Safeguards
-1. **Anchored Stoichiometric OCV:** Cold-temperature C/20 sweeps hit voltage cutoffs before spanning `[0%, 100%]` SOC. Each temperature's C/20 curve is anchored onto the 25 °C stoichiometric SOC reference using its rested post-discharge and post-charge voltages, with missing boundary tails filled via Plett's linear entropic model $\mathrm{OCV}(z, T) = \mathrm{OCV}_0(z) + T \cdot \mathrm{OCV}_{\text{rel}}(z)$
-2. **Endpoint-Calibrated Dynamic Capacity ($Q_{\text{dyn}}$):** Calibrated strictly from the training cycle's rested endpoints ($Q_{\text{dyn}} = \Delta\text{Ah} / (z_0 - z_{\text{end}})$) to eliminate open-loop SOC drift caused by chronological aging without peeking at validation endpoints.
-3. **Variable Projection with Physical Bounds:** Global `differential_evolution` + local `Nelder-Mead` optimize log-scaled $(\tau_1, \tau_2, \gamma)$ while an inner thin-QR BVLS solver (`scipy.optimize.lsq_linear`) finds exact non-negative resistances and caps hysteresis ($M \le \text{half-spread}_{30\text{--}70\%}$, $M_0 \le 0.5\cdot\text{half-spread}_{30\text{--}70\%}$) directly from each temperature's C/20 test.
+1. **Anchored Stoichiometric OCV:** Cold-temperature C/20 sweeps hit voltage cutoffs before spanning `[0%, 100%]` SOC. Each temperature's C/20 curve is anchored onto the 25 °C stoichiometric SOC reference using its rested post-discharge and post-charge voltages, with missing boundary tails filled via Plett's linear entropic model $`\mathrm{OCV}(z, T) = \mathrm{OCV}_0(z) + T \cdot \mathrm{OCV}_{\text{rel}}(z)`$.
+2. **Endpoint-Calibrated Dynamic Capacity ($`Q_{\text{dyn}}`$):** Calibrated strictly from the training cycle's rested endpoints ($`Q_{\text{dyn}} = \Delta\text{Ah} / (z_0 - z_{\text{end}})`$) to eliminate open-loop SOC drift caused by chronological aging without peeking at validation endpoints.
+3. **Variable Projection with Physical Bounds:** Global `differential_evolution` + local `Nelder-Mead` optimize log-scaled ($`\tau_1, \tau_2, \gamma`$) while an inner thin-QR BVLS solver (`scipy.optimize.lsq_linear`) finds exact non-negative resistances and caps hysteresis ($`M \le \text{half-spread}_{30\text{–}70\%}`$, $`M_0 \le 0.5 \cdot \text{half-spread}_{30\text{–}70\%}`$) directly from each temperature's C/20 test.
 
 ---
 
@@ -169,5 +169,5 @@ python -m src.chemistry_benchmark
 
 ## Next Steps (Roadmap)
 * **Closed-Loop State Estimation:** Plug the exported `lghg2` and `a123` `ESC-2` models into an Extended Kalman Filter (EKF) and Sigma-Point Kalman Filter (SPKF) to directly compare SOC convergence across NMC's sloped OCV and LFP's flat plateau.
-* **Electro-Thermal Coupling:** Pair the Arrhenius lookup table with a 2-state core/surface thermal model ($T_{\text{core}}, T_{\text{surface}}$) to close the remaining sub-zero `US06` self-heating gap.
+* **Electro-Thermal Coupling:** Pair the Arrhenius lookup table with a 2-state core/surface thermal model ($`T_{\text{core}}, T_{\text{surface}}`$) to close the remaining sub-zero `US06` self-heating gap.
 * **Cell-to-Cell Generalization:** Validate the `A1-007` LFP parameter set zero-shot on sibling cell `A1-008`.
