@@ -21,13 +21,21 @@ Inspired by Prof. Gregory L. Plett's *Algorithms for Battery Management Systems*
 ### Discrete-Time Enhanced Self-Correcting (ESC) Model
 Following Plett's sign convention (**discharge current $i[k] > 0$, charge current $i[k] < 0$**), the cell states propagate at uniform sample interval $\Delta t = 1\text{ s}$:
 
-$$z[k+1] = z[k] - \frac{\eta[k]\,\Delta t}{Q}\, i[k]$$
+$$
+z[k+1] = z[k] - \frac{\eta[k] \Delta t}{Q} i[k]
+$$
 
-$$i_{R_j}[k+1] = \alpha_j\, i_{R_j}[k] + (1 - \alpha_j)\, i[k], \qquad \alpha_j = \exp\!\left(-\frac{\Delta t}{\tau_j}\right)$$
+$$
+i_{R_j}[k+1] = \alpha_j i_{R_j}[k] + (1 - \alpha_j) i[k], \qquad \alpha_j = \exp\left(-\frac{\Delta t}{\tau_j}\right)
+$$
 
-$$h[k+1] = A_H[k]\, h[k] - \bigl(1 - A_H[k]\bigr)\operatorname{sgn}(i[k]), \qquad A_H[k] = \exp\!\left(-\left\vert{}\frac{\eta[k]\, i[k]\, \gamma\, \Delta t}{Q}\right\vert{}\right)$$
+$$
+h[k+1] = A_H[k] h[k] - \bigl(1 - A_H[k]\bigr)\mathrm{sgn}(i[k]), \qquad A_H[k] = \exp\left(-\left|\frac{\eta[k] i[k] \gamma \Delta t}{Q}\right|\right)
+$$
 
-$$v[k] = \operatorname{OCV}\!\bigl(z[k], T\bigr) + M\,h[k] + M_0\,s[k] - \sum_{j=1}^{n_{RC}} R_j\,i_{R_j}[k] - R_0\,i[k]$$
+$$
+v[k] = \mathrm{OCV}\bigl(z[k], T\bigr) + M h[k] + M_0 s[k] - \sum_{j=1}^{n_{RC}} R_j i_{R_j}[k] - R_0 i[k]
+$$
 
 ### Five-Model Benchmark Ladder
 At every temperature, five nested structures are identified on a single training profile and evaluated open-loop on held-out drive cycles:
@@ -41,7 +49,7 @@ At every temperature, five nested structures are identified on a single training
 | **`ESC-2`** | $z, i_{R_1}, i_{R_2}, h$ | $R_0, R_1, R_2, M, M_0$ | $\tau_1, \tau_2, \gamma$ |
 
 ### Identification Safeguards
-1. **Anchored Stoichiometric OCV:** Cold-temperature C/20 sweeps hit voltage cutoffs before spanning `[0%, 100%]` SOC. Each temperature's C/20 curve is anchored onto the 25 °C stoichiometric SOC reference using its rested post-discharge and post-charge voltages, with missing boundary tails filled via Plett's linear entropic model $\operatorname{OCV}(z, T) = \operatorname{OCV}_0(z) + T\cdot \operatorname{OCV}_{\text{rel}}(z)$.
+1. **Anchored Stoichiometric OCV:** Cold-temperature C/20 sweeps hit voltage cutoffs before spanning `[0%, 100%]` SOC. Each temperature's C/20 curve is anchored onto the 25 °C stoichiometric SOC reference using its rested post-discharge and post-charge voltages, with missing boundary tails filled via Plett's linear entropic model $\mathrm{OCV}(z, T) = \mathrm{OCV}_0(z) + T \cdot \mathrm{OCV}_{\text{rel}}(z)$
 2. **Endpoint-Calibrated Dynamic Capacity ($Q_{\text{dyn}}$):** Calibrated strictly from the training cycle's rested endpoints ($Q_{\text{dyn}} = \Delta\text{Ah} / (z_0 - z_{\text{end}})$) to eliminate open-loop SOC drift caused by chronological aging without peeking at validation endpoints.
 3. **Variable Projection with Physical Bounds:** Global `differential_evolution` + local `Nelder-Mead` optimize log-scaled $(\tau_1, \tau_2, \gamma)$ while an inner thin-QR BVLS solver (`scipy.optimize.lsq_linear`) finds exact non-negative resistances and caps hysteresis ($M \le \text{half-spread}_{30\text{--}70\%}$, $M_0 \le 0.5\cdot\text{half-spread}_{30\text{--}70\%}$) directly from each temperature's C/20 test.
 
